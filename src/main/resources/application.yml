@@ -12,6 +12,10 @@ spring:
   profiles:
     active: default
 
+# Local secrets (DB_PASSWORD, MAIL_PASSWORD, OPENAI_API_KEY) read from an untracked .env file
+  config:
+    import: optional:file:.env[.properties]
+
 # Banner Text
   banner:
     charset: UTF-8
@@ -48,14 +52,13 @@ spring:
   jpa:
     show-sql: true
     open-in-view: false
-    properties:  
+    properties:
       jakarta:
         persistence:
           sharedCache:
             mode: ENABLE_SELECTIVE
-        hibernate:
-          '[format_sql]': true        
       hibernate:
+        '[format_sql]': true
         naming.physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
 
 ---
@@ -66,7 +69,7 @@ spring:
     activate:
       on-profile: default
   flyway:
-    baseline-on-migrate: true   # the existing database is considered version 1 
+    baseline-on-migrate: true   # the existing database is considered version 1
 
 # Database Settings
   datasource:
@@ -79,17 +82,17 @@ spring:
     hibernate:
       ddl-auto: validate
 
----      
+---
 # Prod Profile
 server:
   port: 8080
-  
+
 spring:
   config:
     activate:
-      on-profile: prod 
+      on-profile: prod
 
-# Database Settings 
+# Database Settings
   datasource:
     url: jdbc:postgresql://localhost:5432/feedApp
     username: johnheliang
@@ -104,7 +107,7 @@ spring:
 # Test Profile
   spring:
     config:
-      activate.on-profile: test  
+      activate.on-profile: test
 
 # Database Settings
     sql.init:
@@ -125,4 +128,4 @@ spring:
         path: /h2-console
         settings:
           trace: false
-          web-allow-others: true 
+          web-allow-others: true
