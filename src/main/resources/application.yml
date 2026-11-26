@@ -25,7 +25,7 @@ spring:
 # Email Settings
   mail:
     username: johnmanueldev@gmail.com
-    password: nxyr anew xscq dkyc
+    password: ${MAIL_PASSWORD}
     host: smtp.gmail.com
     port: 587
     protocol: smtp
@@ -36,10 +36,10 @@ spring:
           starttls:
             enable: true
 
-  # OpenAI / Spring AI Settings
-      ai:
-        openai:
-          api-key: ${OPENAI_API_KEY}
+# OpenAI / Spring AI Settings
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
 
 # Common Database Settings
   sql:
@@ -64,13 +64,15 @@ spring:
 spring:
   config:
     activate:
-      on-profile: default 
+      on-profile: default
+  flyway:
+    baseline-on-migrate: true   # the existing database is considered version 1 
 
 # Database Settings
   datasource:
     url: jdbc:postgresql://localhost:5432/feedApp
     username: johnheliang
-    password: pg123
+    password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 2
   jpa:
@@ -85,13 +87,13 @@ server:
 spring:
   config:
     activate:
-      on-profile: prod  
+      on-profile: prod 
 
 # Database Settings 
   datasource:
     url: jdbc:postgresql://localhost:5432/feedApp
     username: johnheliang
-    password: pg123
+    password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 2
   jpa:

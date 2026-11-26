@@ -1,8 +1,13 @@
 package com.bptn.feedApp.jpa;
 
 import java.io.Serializable;
+
+import org.hibernate.Length;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -19,6 +24,10 @@ import jakarta.persistence.OneToOne;
 public class Profile implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	private static final int MAX_TEXT_LENGTH = 100;
+	private static final int MAX_BIO_LENGTH = 500;
+	private final int MAX_PICTURE_LENGTH = 1_000_000; // 1 MB
+	private final String PICTURE_PATTERN = "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$";
 	
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
@@ -26,12 +35,24 @@ public class Profile implements Serializable {
 	@JsonProperty(access = Access.WRITE_ONLY)
 	private Integer profileId;
 	
+	@Size(max = MAX_BIO_LENGTH, message = "Maximum "  + MAX_BIO_LENGTH + " characters")
 	private String bio;
+
+	@Size(max = MAX_TEXT_LENGTH , message = "Maximum "  + MAX_TEXT_LENGTH + " characters")
 	private String city;
+
+	@Size(max = MAX_TEXT_LENGTH , message = "Maximum "  + MAX_TEXT_LENGTH + " characters")
 	private String country;
+
+	@Size(max = MAX_TEXT_LENGTH , message = "Maximum "  + MAX_TEXT_LENGTH + " characters")
 	private String headline;
 
-	@Column(columnDefinition="TEXT")
+	
+	// Temporary: base64 data URL until pictures move to file storage (it will then be a URL)
+	@Column(length = Length.LONG32)
+	@Size(max = MAX_PICTURE_LENGTH, message = "This picture is too large. Please choose a smaller one.")
+	@Pattern(regexp = PICTURE_PATTERN,
+		         message = "The picture must be a JPEG, PNG or WebP image.")
 	private String picture;
 	
 	@OneToOne

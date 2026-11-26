@@ -22,6 +22,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.LockedException;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 import com.auth0.jwt.exceptions.TokenExpiredException;
+import com.bptn.feedApp.exception.domain.CommentSuggestionException;
 import com.bptn.feedApp.exception.domain.EmailExistException;
 import com.bptn.feedApp.exception.domain.UsernameExistException;
 import com.bptn.feedApp.exception.domain.LikeExistException;
@@ -146,6 +147,11 @@ public class ExceptionHandling implements ErrorController {
 	@ExceptionHandler(IllegalArgumentException.class)
 	public ResponseEntity<HttpResponse> illegalArgumentException(IllegalArgumentException ex) {
 	    return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
+	}
+	
+	@ExceptionHandler(CommentSuggestionException.class)
+	public ResponseEntity<String> handleSuggestionError(CommentSuggestionException ex) {
+	    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(ex.getMessage());
 	}
 	
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
