@@ -20,16 +20,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import org.hibernate.Length;
-
 @Entity
 @Table(name="\"Feed\"")
 public class Feed implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	// static: constants belong to the class, Hibernate ignores static fields (no column)
-	private static final int MAX_CONTENT_LENGTH = 300;
+	// static: constants belong to the class, Hibernate ignores static fields (no column).
+	// Not a database rule (feedAppModel has no length limit): only a safety cap on the request size.
 	private static final int MAX_PICTURE_LENGTH = 1_000_000;
 	
 	@Id
@@ -37,15 +35,16 @@ public class Feed implements Serializable {
 	@Column(name="\"feedId\"")
 	private Integer feedId;
 	
-	// Optional. Temporary: base64 data URL until pictures move to file storage (it will then be a URL)
-	@Column(length = Length.LONG32)
+	// Required: "Feed".picture is NOT NULL in feedAppModel.
+	// Temporary: base64 data URL until pictures move to file storage (it will then be a URL)
+	@NotBlank(message = "Please add a picture to your feed.")
 	@Size(max = MAX_PICTURE_LENGTH, message = "This picture is too large. Please choose a smaller one.")
 	@Pattern(regexp = "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$",
 	         message = "The picture must be a JPEG, PNG or WebP image.")
 	private String picture;
 	
+	// Required: "Feed".content is NOT NULL in feedAppModel (no length limit)
 	@NotBlank(message = "Your feed cannot be empty.")
-	@Size(max = MAX_CONTENT_LENGTH, message = "Maximum {max} characters")
 	private String content;
 	
 	@Column(name="\"createdOn\"")

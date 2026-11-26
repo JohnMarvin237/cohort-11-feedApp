@@ -73,7 +73,7 @@ spring:
 
 # Database Settings
   datasource:
-    url: jdbc:postgresql://localhost:5432/feedApp
+    url: jdbc:postgresql://localhost:5432/feedAppModel
     username: johnheliang
     password: ${DB_PASSWORD}
     hikari:
@@ -94,7 +94,7 @@ spring:
 
 # Database Settings
   datasource:
-    url: jdbc:postgresql://localhost:5432/feedApp
+    url: jdbc:postgresql://localhost:5432/feedAppModel
     username: johnheliang
     password: ${DB_PASSWORD}
     hikari:
