@@ -26,8 +26,8 @@ public class Profile implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private static final int MAX_TEXT_LENGTH = 100;
 	private static final int MAX_BIO_LENGTH = 500;
-	private final int MAX_PICTURE_LENGTH = 1_000_000; // 1 MB
-	private final String PICTURE_PATTERN = "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$";
+	private static final int MAX_PICTURE_LENGTH = 1_000_000; // 1 MB
+	private static final String PICTURE_PATTERN = "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$";
 	
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
