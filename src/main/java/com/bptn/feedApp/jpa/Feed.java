@@ -16,21 +16,36 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+import org.hibernate.Length;
 
 @Entity
 @Table(name="\"Feed\"")
 public class Feed implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+
+	// static: constants belong to the class, Hibernate ignores static fields (no column)
+	private static final int MAX_CONTENT_LENGTH = 300;
+	private static final int MAX_PICTURE_LENGTH = 1_000_000;
 	
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	@Column(name="\"feedId\"")
 	private Integer feedId;
 	
-	@Column(columnDefinition="TEXT")
+	// Optional. Temporary: base64 data URL until pictures move to file storage (it will then be a URL)
+	@Column(length = Length.LONG32)
+	@Size(max = MAX_PICTURE_LENGTH, message = "This picture is too large. Please choose a smaller one.")
+	@Pattern(regexp = "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$",
+	         message = "The picture must be a JPEG, PNG or WebP image.")
 	private String picture;
 	
+	@NotBlank(message = "Your feed cannot be empty.")
+	@Size(max = MAX_CONTENT_LENGTH, message = "Maximum {max} characters")
 	private String content;
 	
 	@Column(name="\"createdOn\"")
@@ -97,8 +112,9 @@ public class Feed implements Serializable {
 
 	@Override
 	public String toString() {
-		return "Feed [feedId=" + feedId + ", picture=" + picture + ", content=" + content + ", createdOn=" + createdOn
-				+ ", user=" + user + ", feedMetaData=" + feedMetaData + "]";
+		// No picture (base64) and no relations: avoids huge logs and Feed <-> FeedMetaData loops
+		return "Feed [feedId=" + feedId + ", content=" + content + ", createdOn=" + createdOn
+				+ ", userId=" + (user != null ? user.getUserId() : null) + "]";
 	}	
 	
 }

@@ -20,6 +20,8 @@ import com.bptn.feedApp.jpa.Feed;
 import com.bptn.feedApp.jpa.FeedMetaData;
 import com.bptn.feedApp.service.FeedService;
 
+import jakarta.validation.Valid;
+
 @CrossOrigin
 @RestController
 @RequestMapping("/feeds")
@@ -39,7 +41,7 @@ public class FeedController {
 //	}
 	
 	@PostMapping
-	public ResponseEntity<Feed> createFeed(@RequestBody Feed feed) throws ContentModerationException {
+	public ResponseEntity<Feed> createFeed(@Valid @RequestBody Feed feed) throws ContentModerationException {
 
 	    this.logger.debug("Creating Feed");
 
