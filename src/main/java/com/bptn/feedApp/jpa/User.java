@@ -171,9 +171,10 @@ public class User implements Serializable {
 
 	@Override
 	public String toString() {
-		return "User [userId=" + userId + ", firstName=" + firstName + ", lastName=" + lastName + ", username="
-				+ username + ", password=" + password + ", phone=" + phone + ", emailId=" + emailId + ", emailVerified="
-				+ emailVerified + ", createdOn=" + createdOn + "]";
+		// Never include the password: toString() ends up in logs
+		return "User [userId=" + userId + ", firstName=" + firstName + ", lastName=" + lastName
+				+ ", username=" + username + ", phone=" + phone + ", emailId=" + emailId
+				+ ", emailVerified=" + emailVerified + ", createdOn=" + createdOn + "]";
 	}
 	
 	

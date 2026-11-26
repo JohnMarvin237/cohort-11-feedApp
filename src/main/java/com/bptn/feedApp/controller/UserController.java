@@ -11,6 +11,8 @@ import com.bptn.feedApp.jpa.Profile;
 import com.bptn.feedApp.jpa.User;
 import com.bptn.feedApp.service.UserService;
 
+import jakarta.validation.Valid;
+
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -58,28 +60,6 @@ public class UserController {
 		return this.userService.findByUsername(username);
 	}
 	
-	
-//	@GetMapping("/{first}/{last}/{username}/{password}/{phone}/{emailId}")
-//	public String createUser( @PathVariable String first, @PathVariable String last, @PathVariable String username, @PathVariable String password, @PathVariable String phone, @PathVariable String emailId) { 
-//		
-//		User user = new User();
-//        
-//		user.setFirstName(first);
-//		user.setLastName(last);
-//		user.setUsername(username);
-//		user.setPassword(password);
-//		user.setPhone(phone);
-//		user.setEmailId(emailId);
-//		user.setEmailVerified(false);
-//		user.setCreatedOn(Timestamp.from(Instant.now()));
-//		        
-//		logger.debug("The createUser() method was invoked!, user={}", user.toString());
-//		        
-//		this.userService.createUser(user);
-//		        
-//		return "User Created Successfully";
-//	}
-	
 	@PostMapping("/signup")
 	public User signup(@RequestBody User user) {     
 		
@@ -99,7 +79,8 @@ public class UserController {
 	@PostMapping("/login")
 	public ResponseEntity<User> login(@RequestBody User user) {
 	    
-	    logger.debug("Authenticating, username: {}, password: {}", user.getUsername(), user.getPassword());
+	    // Never log a password, even in debug
+	    logger.debug("Authenticating, username: {}", user.getUsername());
 	        
 	    /* Spring Security Authentication. */
 	    user = this.userService.authenticate(user);
@@ -123,7 +104,8 @@ public class UserController {
 	@PostMapping("/reset")
 	public void passwordReset(@RequestBody JsonNode json) {
 
-	    logger.debug("Resetting Password, password: {}", json.get("password").asText());
+	    // Never log the new password
+	    logger.debug("Resetting Password");
 
 	    this.userService.resetPassword(json.get("password").asText());
 	}
@@ -145,9 +127,10 @@ public class UserController {
 	}
 	
 	@PostMapping("/update/profile")
-	public User updateUserProfile(@RequestBody Profile profile) {
+	public User updateUserProfile(@Valid @RequestBody Profile profile) {
 	        
-	    logger.debug("Updating User Profile Data, Profile: {}", profile.toString());
+	    // Don't log the whole profile: toString() includes the base64 picture (tens of KB)
+	    logger.debug("Updating User Profile Data");
 	        
 	    return this.userService.updateUserProfile(profile);
 	}
