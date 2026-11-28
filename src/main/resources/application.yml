@@ -44,6 +44,23 @@ spring:
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}
+      # Chat model used by CommentSuggestionService (Spring AI 2.x keys: no ".options" segment).
+      # No temperature: GPT-5 models refuse this parameter.
+      chat:
+        model: gpt-5-mini
+      # Image model used by AvatarGenerationService. GPT Image models always answer in base64:
+      # don't set response_format (dall-e-3 would answer with a URL, which the service does not read)
+      image:
+        options:
+          model: gpt-image-1-mini
+    # Fail fast: by default Spring AI retries 10 times over several minutes before giving up,
+    # the user would wait that long before seeing the 503 message
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+        multiplier: 2
+        max-interval: 5s
 
 # Common Database Settings
   sql:

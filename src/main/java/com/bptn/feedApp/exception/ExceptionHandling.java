@@ -22,6 +22,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.LockedException;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 import com.auth0.jwt.exceptions.TokenExpiredException;
+import com.bptn.feedApp.exception.domain.AvatarGenerationException;
 import com.bptn.feedApp.exception.domain.CommentSuggestionException;
 import com.bptn.feedApp.exception.domain.EmailExistException;
 import com.bptn.feedApp.exception.domain.UsernameExistException;
@@ -39,6 +40,11 @@ import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import jakarta.persistence.NoResultException;
 import org.springframework.web.bind.annotation.GetMapping;
+import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
+import java.util.stream.Collectors;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 @RestController
 @RestControllerAdvice
@@ -149,9 +155,33 @@ public class ExceptionHandling implements ErrorController {
 	    return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
 	}
 	
+	// Same JSON body as the other errors ({..., "message": "..."}): the frontend reads data.message
 	@ExceptionHandler(CommentSuggestionException.class)
-	public ResponseEntity<String> handleSuggestionError(CommentSuggestionException ex) {
-	    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(ex.getMessage());
+	public ResponseEntity<HttpResponse> commentSuggestionException(CommentSuggestionException ex) {
+	    return this.createHttpResponse(SERVICE_UNAVAILABLE, ex.getMessage());
+	}
+	
+	@ExceptionHandler(AvatarGenerationException.class)
+	public ResponseEntity<HttpResponse> avatarGenerationException(AvatarGenerationException ex) {
+	    return this.createHttpResponse(SERVICE_UNAVAILABLE, ex.getMessage());
+	}
+	
+	// @Valid failures (e.g. empty feed, picture missing or too large): 400 with the messages of the entity,
+	// instead of the generic 500 of the Exception handler
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<HttpResponse> validationException(MethodArgumentNotValidException ex) {
+	    String message = ex.getBindingResult().getFieldErrors().stream()
+	            .map(FieldError::getDefaultMessage)
+	            .filter(Objects::nonNull)
+	            .distinct()
+	            .collect(Collectors.joining(" "));
+	    return this.createHttpResponse(BAD_REQUEST, message.isBlank() ? "Invalid request." : message);
+	}
+	
+	// Uploaded file above spring.servlet.multipart.max-file-size (1 MB by default)
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<HttpResponse> maxUploadSizeExceededException(MaxUploadSizeExceededException ex) {
+	    return this.createHttpResponse(BAD_REQUEST, "The image is too large. Please choose a smaller one.");
 	}
 	
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)

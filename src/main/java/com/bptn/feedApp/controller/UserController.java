@@ -4,17 +4,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
-import com.bptn.feedApp.jdbc.UserBean;
+import com.bptn.feedApp.exception.domain.AvatarResponse;
 import com.bptn.feedApp.jpa.Profile;
 import com.bptn.feedApp.jpa.User;
+import com.bptn.feedApp.service.AvatarGenerationService;
+import com.bptn.feedApp.service.AvatarService;
 import com.bptn.feedApp.service.UserService;
 
 import jakarta.validation.Valid;
 
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import static org.springframework.http.HttpStatus.OK;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import tools.jackson.databind.JsonNode;
 
@@ -41,6 +44,12 @@ public class UserController {
 	
 	@Autowired
 	UserService userService;
+
+	@Autowired
+	AvatarService avatarService;
+
+	@Autowired
+	AvatarGenerationService avatarGenerationService;
 	
 	@GetMapping("/test")
 	public String testControllerr() {
@@ -133,6 +142,28 @@ public class UserController {
 	    logger.debug("Updating User Profile Data");
 	        
 	    return this.userService.updateUserProfile(profile);
+	}
+
+	// Generates an AI avatar from a description and an optional starting photo (multipart/form-data).
+	// Returns a preview only: nothing is saved until the user chooses it (POST /user/update/avatar).
+	@PostMapping(value = "/avatar/generate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public AvatarResponse generateAiAvatar(@RequestParam(value = "description", required = false) String description,
+	        @RequestParam(value = "photo", required = false) MultipartFile photo) {
+
+	    // Neither the description nor the photo is logged
+	    logger.debug("Generating AI Avatar");
+
+	    return new AvatarResponse(this.avatarGenerationService.generateAvatar(description, photo));
+	}
+
+	// Saves the chosen AI avatar, sent as a real file (multipart/form-data, field "file").
+	// required = false: a missing file gets a clear 400 from AvatarService instead of a generic error.
+	@PostMapping(value = "/update/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public User uploadAiAvatar(@RequestParam(value = "file", required = false) MultipartFile file) {
+
+	    logger.debug("Uploading AI Avatar");
+
+	    return this.avatarService.uploadAiAvatar(file);
 	}
 	
 }
