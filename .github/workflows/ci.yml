@@ -5,17 +5,25 @@ on:
     branches:
       - main
 
+# Only what the workflow needs: read the code, write the test report
+permissions:
+  contents: read
+  checks: write          # the test report is published as a "check" on the commit
+  pull-requests: write   # and as a comment on pull requests
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+
       - name: Set up JDK 17
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           java-version: "17"
           distribution: "temurin"
+          cache: maven   # reuses the downloaded dependencies from one build to the next
 
       - name: Build and test with Maven
         env:
@@ -23,7 +31,7 @@ jobs:
         run: mvn -B clean test --file pom.xml
 
       - name: Publish test results
-        uses: EnricoMi/publish-unit-test-result-action@v1
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()   # also when the tests fail: that is when the report is needed
         with:
           files: "**/surefire-reports/TEST-*.xml"
-          format: junit
