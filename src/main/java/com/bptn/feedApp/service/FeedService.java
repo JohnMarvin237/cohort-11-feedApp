@@ -2,17 +2,10 @@ package com.bptn.feedApp.service;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.moderation.Categories;
-import org.springframework.ai.moderation.Moderation;
-import org.springframework.ai.moderation.ModerationModel;
-import org.springframework.ai.moderation.ModerationPrompt;
-import org.springframework.ai.moderation.ModerationResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -45,8 +38,9 @@ public class FeedService {
 	@Autowired
 	FeedMetaDataRepository feedMetaDataRepository;
 
+	// The moderation logic now lives in ModerationService, shared with the avatar generator
 	@Autowired
-	ModerationModel moderationModel;
+	ModerationService moderationService;
 
 	final Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -62,46 +56,12 @@ public class FeedService {
 		}
 
 		// AI Gatekeeper: check the text before it reaches the database
-		Moderation moderation = this.moderationModel.call(new ModerationPrompt(feed.getContent())).getResult().getOutput();
-
-		for (ModerationResult result : moderation.getResults()) {
-			if (result.isFlagged()) {
-				List<String> categories = this.getFlaggedCategories(result.getCategories());
-				this.logger.debug("Feed rejected by moderation, username: {}, categories: {}", username, categories);
-				throw new ContentModerationException(categories);
-			}
-		}
+		this.moderationService.check(feed.getContent());
 
 		feed.setUser(user);
 		feed.setCreatedOn(Timestamp.from(Instant.now()));
 
 		return this.feedRepository.save(feed);
-	}
-
-	private List<String> getFlaggedCategories(Categories c) {
-
-		List<String> flagged = new ArrayList<>();
-
-		if (c.isHate())
-			flagged.add("Hate Speech");
-		if (c.isHateThreatening())
-			flagged.add("Hate/Threatening");
-		if (c.isHarassment())
-			flagged.add("Harassment");
-		if (c.isHarassmentThreatening())
-			flagged.add("Harassment/Threatening");
-		if (c.isViolence())
-			flagged.add("Violence");
-		if (c.isViolenceGraphic())
-			flagged.add("Graphic Violence");
-		if (c.isSelfHarm())
-			flagged.add("Self-Harm");
-		if (c.isSexual())
-			flagged.add("Sexual");
-		if (c.isSexualMinors())
-			flagged.add("Sexual/Minors");
-
-		return flagged;
 	}
 
 	public Feed getFeedById(int feedId) {

@@ -1,6 +1,6 @@
 package com.bptn.feedApp.exception.domain;
 
-// Thrown when the AI avatar cannot be generated (OpenAI down, bad API key, request refused, unreadable image...).
+// Thrown when the AI avatar cannot be generated (OpenAI down, bad API key, timeout, refused request...).
 // ExceptionHandling turns it into a 503 Service Unavailable response.
 public class AvatarGenerationException extends RuntimeException {
 

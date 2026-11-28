@@ -23,6 +23,7 @@ import org.springframework.security.authentication.LockedException;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.bptn.feedApp.exception.domain.AvatarGenerationException;
+import com.bptn.feedApp.exception.domain.AvatarLimitException;
 import com.bptn.feedApp.exception.domain.CommentSuggestionException;
 import com.bptn.feedApp.exception.domain.EmailExistException;
 import com.bptn.feedApp.exception.domain.UsernameExistException;
@@ -44,7 +45,7 @@ import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
 import java.util.stream.Collectors;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import static org.springframework.http.HttpStatus.TOO_MANY_REQUESTS;
 
 @RestController
 @RestControllerAdvice
@@ -166,6 +167,12 @@ public class ExceptionHandling implements ErrorController {
 	    return this.createHttpResponse(SERVICE_UNAVAILABLE, ex.getMessage());
 	}
 	
+	// Daily limit of avatar generations reached (image generation is expensive)
+	@ExceptionHandler(AvatarLimitException.class)
+	public ResponseEntity<HttpResponse> avatarLimitException(AvatarLimitException ex) {
+	    return this.createHttpResponse(TOO_MANY_REQUESTS, ex.getMessage());
+	}
+	
 	// @Valid failures (e.g. empty feed, picture missing or too large): 400 with the messages of the entity,
 	// instead of the generic 500 of the Exception handler
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -176,12 +183,6 @@ public class ExceptionHandling implements ErrorController {
 	            .distinct()
 	            .collect(Collectors.joining(" "));
 	    return this.createHttpResponse(BAD_REQUEST, message.isBlank() ? "Invalid request." : message);
-	}
-	
-	// Uploaded file above spring.servlet.multipart.max-file-size (1 MB by default)
-	@ExceptionHandler(MaxUploadSizeExceededException.class)
-	public ResponseEntity<HttpResponse> maxUploadSizeExceededException(MaxUploadSizeExceededException ex) {
-	    return this.createHttpResponse(BAD_REQUEST, "The image is too large. Please choose a smaller one.");
 	}
 	
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)

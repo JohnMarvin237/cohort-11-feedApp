@@ -7,6 +7,13 @@ logging.level:
   web: DEBUG
   '[com.bptn.feedApp]': DEBUG
 
+# Feed App settings: AI avatar generator (Coding 2.52)
+feedapp:
+  avatar:
+    daily-limit: 5   # image generations per user and per day (image generation is expensive)
+    timeout: 90s     # longest wait for one image; a generation usually takes 10 to 40 s
+    moderation-max-score: 0.1   # stricter than the feeds: a description scoring above 0.1 in a category is refused
+
 # Active Profile
 spring:
   profiles:
@@ -45,11 +52,12 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY}
       # Chat model used by CommentSuggestionService (Spring AI 2.x keys: no ".options" segment).
-      # No temperature: GPT-5 models refuse this parameter.
+      # A non-reasoning model, because GPT-5 models (gpt-5, gpt-5-mini...) refuse the temperature parameter.
       chat:
-        model: gpt-5-mini
-      # Image model used by AvatarGenerationService. GPT Image models always answer in base64:
-      # don't set response_format (dall-e-3 would answer with a URL, which the service does not read)
+        model: gpt-4o-mini
+        temperature: 0.7
+      # Image model used by AvatarGenerationService. GPT Image models answer in base64:
+      # don't set response_format (DALL-E answers with a URL that expires, which the service does not read)
       image:
         options:
           model: gpt-image-1-mini
