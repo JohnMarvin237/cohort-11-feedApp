@@ -52,7 +52,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 	 
 	 private boolean isJwtPrefixValid(String header) {
          
-		    logger.debug("Authorization Header: {}", Optional.ofNullable(header).orElse("Not Present"));
+		    // Never log the header itself: it holds the JWT, which lets anyone act as the user until it expires
+		    logger.debug("Authorization Header: {}", header == null ? "Not Present" : "Present (token hidden)");
 		            
 		    return Optional.ofNullable(header)
 		                         .filter(h -> h.startsWith(this.provider.getJwtPrefix()))
